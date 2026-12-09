@@ -23,7 +23,7 @@
  * selected ones to the shared kernel and the session lifecycle.
  */
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { selectFeatures, type Feature } from "./features.ts";
+import { selectFeatures, TOOL_NAMES, type Feature } from "./features.ts";
 import { history } from "./features/history.ts";
 import { llm } from "./features/llm.ts";
 import { replOnly } from "./features/repl-only.ts";
@@ -32,7 +32,7 @@ import { summary } from "./features/summary.ts";
 import { tools } from "./features/tools.ts";
 import { DEFAULT_MAX_OUTPUT_CHARS, Kernel, parseLang } from "./kernel.ts";
 import { envNumber } from "./output.ts";
-import { registerSharedRepl, unregisterSharedRepl } from "./shared.ts";
+import { registerRlmApi, registerSharedRepl, unregisterSharedRepl } from "./shared.ts";
 
 /**
  * Every implemented feature, in setup order. Helpers that add REPL guidelines or tool hooks come
@@ -48,7 +48,7 @@ export const FEATURES: Feature[] = [llm, history, tools, summary, repl, replOnly
  */
 export const DEFAULT_FEATURES = "repl,llm,history,tools,summary";
 
-export default function (pi: ExtensionAPI) {
+export default function rlmExtension(pi: ExtensionAPI) {
   const raw = process.env.PI_RLM_FEATURES;
   const value = raw === undefined || raw.trim() === "" ? DEFAULT_FEATURES : /^(none|off|0)$/i.test(raw.trim()) ? "" : raw;
   const { enabled, unknown } = selectFeatures(value, FEATURES);
@@ -91,3 +91,10 @@ export default function (pi: ExtensionAPI) {
     });
   }
 }
+
+// Other extensions (lib/child-tools.ts in pi-extensions) find rlm through globalThis, so it works when rlm is
+// installed as its own package.
+registerRlmApi({
+  extension: rlmExtension,
+  toolNames: () => [TOOL_NAMES[parseLang(process.env.PI_RLM_LANG) ?? "python"]],
+});

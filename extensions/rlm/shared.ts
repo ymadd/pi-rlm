@@ -45,3 +45,26 @@ export function unregisterSharedRepl(kernel: Kernel) {
   const slot = (globalThis as any)[KEY] as Slot | undefined;
   if (slot?.repl.kernel === kernel) delete (globalThis as any)[KEY];
 }
+
+// ---- rlm's public API for other extensions -------------------------------------------------------------------
+
+/** Bump when RlmApi changes incompatibly. */
+export const RLM_API_PROTOCOL = 1;
+
+/**
+ * What rlm offers to other extensions without importing its files (they may come from another package): the
+ * extension factory, so hosts of child sessions (fleet, swarm, loop, strata workers) can give children the REPL,
+ * and the tool names that factory registers. Read it with
+ * `globalThis[Symbol.for("pi.rlm.api")]` and check `protocol === 1`.
+ */
+export interface RlmApi {
+  protocol: number;
+  extension: (pi: any) => void;
+  toolNames(): string[];
+}
+
+const API_KEY = Symbol.for("pi.rlm.api");
+
+export function registerRlmApi(api: Omit<RlmApi, "protocol">) {
+  (globalThis as any)[API_KEY] = { protocol: RLM_API_PROTOCOL, ...api } satisfies RlmApi;
+}

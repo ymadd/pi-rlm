@@ -29,7 +29,7 @@ pi-rlm is published on npm as [`@ymadd/pi-rlm`](https://www.npmjs.com/package/@y
 pi install npm:@ymadd/pi-rlm
 
 # Or pin a version
-pi install npm:@ymadd/pi-rlm@0.1.1
+pi install npm:@ymadd/pi-rlm@0.1.2
 
 # Or install for the current project only (written to .pi/settings.json)
 pi install -l npm:@ymadd/pi-rlm
@@ -105,6 +105,18 @@ REPL cells can do anything a shell can. pi-rlm does not gate cells itself. Neste
 ## Use with pi-agy
 
 [`@ymadd/pi-agy`](https://www.npmjs.com/package/@ymadd/pi-agy) (Google Antigravity models in pi) gives agy a `python` tool through its MCP bridge. When pi-rlm is installed as well (with the default Python REPL), agy's `python` calls run in the same interpreter as the model's `python` tool. The two then share variables, imports and the `llm()` and `session.*` helpers. `tools.*` is not available to agy's cells, because they do not run inside a pi tool call. Without pi-rlm, pi-agy starts a private Python REPL for its bridge.
+
+## For extension authors
+
+Other extensions can use rlm without importing its files:
+
+```ts
+const rlm = (globalThis as any)[Symbol.for("pi.rlm.api")];
+if (rlm?.protocol === 1) {
+  rlm.extension;    // rlm's extension factory: pass it to a child session's resource loader to give the child the REPL
+  rlm.toolNames();  // the tool names it registers, e.g. ["python"]
+}
+```
 
 ## Development
 

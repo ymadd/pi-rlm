@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.2] - 2026-12-09
+
+- rlm publishes an API on `globalThis[Symbol.for("pi.rlm.api")]` (`protocol: 1`, `extension`, `toolNames()`). Other extensions can use it to give child sessions the REPL without importing rlm's files.
+
 ## [0.1.1] - 2026-12-09
 
 - Source is on GitHub; releases are built and published to npm by GitHub Actions (Trusted Publishing, with provenance).
