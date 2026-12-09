@@ -6,6 +6,7 @@ The idea is *context as a variable*. The model works in a persistent Python REPL
 
 On top of the REPL, pi-rlm adds:
 
+- `bg(cmd)`: run a command in the background; when it ends, a message wakes the agent
 - `llm()` / `llm_batch()`: sub-LLM calls from code
 - `session.search()`: search the full transcript, including messages that compaction removed
 - `tools.<name>()`: call any pi tool from code, including MCP tools
@@ -29,7 +30,7 @@ pi-rlm is published on npm as [`@ymadd/pi-rlm`](https://www.npmjs.com/package/@y
 pi install npm:@ymadd/pi-rlm
 
 # Or pin a version
-pi install npm:@ymadd/pi-rlm@0.1.2
+pi install npm:@ymadd/pi-rlm@0.1.3
 
 # Or install for the current project only (written to .pi/settings.json)
 pi install -l npm:@ymadd/pi-rlm
@@ -68,6 +69,7 @@ All features except the `repl-only` variant are on by default. `PI_RLM_FEATURES`
 | `repl-only` | Variant; enables `repl`. Turns off the built-in `read`, `bash`, `grep`, `find` and `ls` tools, so the REPL is the main tool, as in Prime Agent. `edit` and `write` stay. |
 | `llm` | `llm()`, `allm()`, `llm_batch()` and `allm_batch()` in Python, or `await llm()` / `await llmBatch()` in JavaScript. These are fresh, tool-less sub-LLM calls through pi's model registry. They are retried on transient errors, and at most 16 run at once. Their usage is added to the REPL call's usage. |
 | `history` | `session.search(pattern)`, `session.messages(start, limit, role=...)` and `session.count()` over the active branch's full transcript. This includes messages that compaction removed (flag `compacted`) and each compaction summary in its place. |
+| `jobs` | `bg(cmd)` runs a shell command in the background and returns at once; `await bg(cmd)` in JavaScript. When the command ends, pi-rlm posts a message into the conversation with its exit status and the last lines of its output. If the agent is idle, the message starts a new turn, so the agent picks up from the result. If the agent is busy, it gets the message at its next step. The agent starts long builds, test suites, benchmarks or servers and keeps working instead of waiting with `sleep`. `jobs()` lists jobs, and a job has `status`, `tail()`, `wait()` and `kill()`. Output goes to a log file. Running jobs stop when the pi session ends. |
 | `tools` | Lets REPL code call pi tools: `tools.<name>(**args)`, `await atools.<name>(**args)`, `tools.call(name, args)`, `tools.list()`, `tools.search(query)`, `tools.describe(name)` and `tools.namespace(name)`. Calls go through pi's normal tool execution, so hooks and permission gates apply as they do for the model's own calls. Also adds `pi_models` (decision and image models), `show_image()` and `pi_store`. |
 | `summary` | Takes over compaction but still uses pi's summarizer and cut point. It anchors the summary on the newest kept assistant text, tells the summarizer to keep specifics verbatim, and appends a "Recoverable state" section (REPL variables still defined, and a reminder of `session.search`). |
 
@@ -75,7 +77,7 @@ All features except the `repl-only` variant are on by default. `PI_RLM_FEATURES`
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `PI_RLM_FEATURES` | Comma-separated feature names, `all` or `none` | `repl,llm,history,tools,summary` |
+| `PI_RLM_FEATURES` | Comma-separated feature names, `all` or `none` | `repl,llm,history,jobs,tools,summary` |
 | `PI_RLM_LANG` | `python` (tool `python`) or `js` (tool `js`) | `python` |
 | `PI_RLM_PYTHON` | Interpreter for the Python kernel | `python3` |
 | `PI_RLM_JS_RUNTIME` | `node` (22 or later), `bun`, or a path to either | `node` |
@@ -89,6 +91,7 @@ All features except the `repl-only` variant are on by default. `PI_RLM_FEATURES`
 | `PI_RLM_TOOLS_INLINE_BUDGET` | Estimated tokens of tool declarations listed in the REPL tool's description | `3000` |
 | `PI_RLM_TOOLS_RESULT_LIMIT` | Characters of a tool result returned to code. The rest goes to a temp file. | `4000000` |
 | `PI_RLM_SUMMARY_MODEL` | `provider/id` for compaction summaries | the session model |
+| `PI_RLM_JOBS_TAIL_LINES` | Output lines included in the message when a background job ends | `20` |
 
 ## How the REPL behaves
 

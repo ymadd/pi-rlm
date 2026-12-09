@@ -1,6 +1,6 @@
 {
   "name": "@ymadd/pi-rlm",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "A persistent Python (or JavaScript) REPL for pi: variables survive compaction, llm()/llm_batch() sub-calls, session.search() over the full transcript, tools.<name>() to call pi tools from code, and better compaction summaries",
   "type": "module",

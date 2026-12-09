@@ -12,6 +12,7 @@
  *     llm                 llm()/llm_batch() sub-LLM calls inside the REPL (needs repl; see features/llm.ts for its env)
  *     history             session.search()/messages(): full transcript incl. compacted messages (needs repl)
  *     summary             compaction summaries anchored on the newest state, keeping specifics, + REPL/history pointers
+ *     jobs                bg(cmd): background shell commands; a message (which wakes the agent) when one ends (needs repl)
  *     tools               tools.<name>(...) inside the REPL: call pi tools from code, as codemode does (needs repl)
  *   PI_RLM_LANG           language of the REPL: python (default; tool `python`) or js (tool `js`); docs/rlm-languages.md
  *   PI_RLM_PYTHON         interpreter for the Python kernel (default: python3 on PATH)
@@ -25,6 +26,7 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { selectFeatures, TOOL_NAMES, type Feature } from "./features.ts";
 import { history } from "./features/history.ts";
+import { jobs } from "./features/jobs.ts";
 import { llm } from "./features/llm.ts";
 import { replOnly } from "./features/repl-only.ts";
 import { repl } from "./features/repl.ts";
@@ -39,14 +41,14 @@ import { registerRlmApi, registerSharedRepl, unregisterSharedRepl } from "./shar
  * before `repl`; features with preludes come before `summary`, whose prelude marks the names
  * defined so far as not being user variables.
  */
-export const FEATURES: Feature[] = [llm, history, tools, summary, repl, replOnly];
+export const FEATURES: Feature[] = [llm, history, jobs, tools, summary, repl, replOnly];
 
 /**
  * Enabled when PI_RLM_FEATURES is unset: the stack that won on the benchmarks (rlm-stack-nro in
- * bench/RESULTS.md: compaction_stress +31.7pt, swebench100 +6.3pt, no regressions), plus `tools`, which replaces
- * pi's codemode (bench/RESULTS.md, "rlm `tools` vs codemode"; docs/rlm.md, "The `tools` feature"). Built-in tools stay.
+ * bench/RESULTS.md: compaction_stress +31.7pt, swebench100 +6.3pt, no regressions), plus `jobs` (background commands that
+ * report back) and `tools`, which replaces pi's codemode (bench/RESULTS.md, "rlm `tools` vs codemode"; docs/rlm.md, "The `tools` feature"). Built-in tools stay.
  */
-export const DEFAULT_FEATURES = "repl,llm,history,tools,summary";
+export const DEFAULT_FEATURES = "repl,llm,history,jobs,tools,summary";
 
 export default function rlmExtension(pi: ExtensionAPI) {
   const raw = process.env.PI_RLM_FEATURES;
