@@ -1,0 +1,62 @@
+{
+  "name": "@ymadd/pi-rlm",
+  "version": "0.1.1",
+  "private": true,
+  "description": "A persistent Python (or JavaScript) REPL for pi: variables survive compaction, llm()/llm_batch() sub-calls, session.search() over the full transcript, tools.<name>() to call pi tools from code, and better compaction summaries",
+  "type": "module",
+  "license": "MIT",
+  "author": "Yamato Kobayashi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ymadd/pi-rlm.git"
+  },
+  "homepage": "https://github.com/ymadd/pi-rlm#readme",
+  "bugs": {
+    "url": "https://github.com/ymadd/pi-rlm/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "repl",
+    "python",
+    "rlm",
+    "context-management",
+    "compaction"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "files": [
+    "extensions/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/rlm/index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "build": "node scripts/build.mjs"
+  },
+  "piBuild": {
+    "entries": [
+      "extensions/rlm/index.ts",
+      "extensions/rlm/kernel.mjs"
+    ],
+    "assets": [
+      "extensions/rlm/kernel.py",
+      "extensions/rlm/vendor/acorn.LICENSE",
+      "extensions/rlm/vendor/README.md"
+    ]
+  }
+}
